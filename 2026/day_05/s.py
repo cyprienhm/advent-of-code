@@ -3,14 +3,6 @@ import re
 from pathlib import Path
 
 
-def part1(prg: list[str]):
-    results = set()
-    for one in itertools.product(prg, repeat=3):
-        one_result = run_prg(one)
-        results.add(one_result)
-    return sum(results)
-
-
 def run_prg(prg, screen=0):
     if len(prg) == 0:
         return screen
@@ -18,14 +10,6 @@ def run_prg(prg, screen=0):
     f, ins = parse(head)
     new_screen = name2func[f](screen, *ins)
     return run_prg(tail, new_screen)
-
-
-def part2(data: list[str]):
-    results = set()
-    for one in itertools.product(prg, repeat=3):
-        one_result = run_prg(one)
-        results.add(one_result)
-    return sum(results)
 
 
 def parse(button: str):
@@ -90,6 +74,37 @@ name2func = {
     "octal": octal,
     "bksp": bksp,
 }
+
+
+def part1(prg: list[str]):
+    results = set()
+    for one in itertools.product(prg, repeat=3):
+        one_result = run_prg(one)
+        results.add(one_result)
+    return sum(results)
+
+
+def part2(prg: list[str]):
+    results = set()
+    to_explore = list(itertools.product(prg, repeat=3))
+    while len(to_explore) > 0:
+        one = to_explore.pop(0)
+        one_result = run_prg(one)
+        if len(str(one_result)) > 4:
+            continue
+        results.add(one_result)
+        for button in prg:
+            new_prg = one + (button,)
+            new_result = run_prg(new_prg)
+
+            if (
+                one_result == new_result
+                or len(str(one_result)) > 4
+                or new_result in results
+            ):
+                continue
+            to_explore.append(new_prg)
+    return sum(results)
 
 
 for fname in ["example.txt", "input.txt"]:
